@@ -18,6 +18,11 @@ jobs:
     if: "${{ !startsWith(github.event.head_commit.message, 'docs: update changelog') }}"
     runs-on: ubuntu-latest
     steps:
+      - name: Testar secret
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          echo "tamanho=${#TOKEN} disparado_por=$GITHUB_ACTOR repo=$GITHUB_REPOSITORY"
       - name: Checkout
         uses: actions/checkout@v4
         with:
