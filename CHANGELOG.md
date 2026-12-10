@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.11.0 - 2026-12-10
+
+### Outras alterações
+
+- Update release.yml (4a5a5aa)
+
 ## v0.10.6 - 2026-12-10
 
 ### Outras alterações
