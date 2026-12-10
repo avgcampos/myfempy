@@ -4,12 +4,6 @@
 
 ### Outras alterações
 
-- Update release.yml (4a5a5aa)
-
-## v0.10.6 - 2026-12-10
-
-### Outras alterações
-
 - Update pipeline.yml (945c895)
 - Update pipeline.yml (304cf4a)
 - Update pipeline.yml (fc137ca)
@@ -29,6 +23,8 @@
 - Update release.yml (e4546d5)
 - Update release.yml (209830b)
 - Update release.yml (6af3f96)
+- Update release.yml (4a5a5aa)
+- update v0.10.5 --> v0.11.0 (5294edf)
 
 ## v0.10.5 - 2026-11-18
 
