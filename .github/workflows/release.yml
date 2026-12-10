@@ -14,6 +14,8 @@ concurrency:
 
 jobs:
   release:
+    # o push feito com o PAT dispara o workflow de novo; isto evita o loop
+    if: "${{ !startsWith(github.event.head_commit.message, 'docs: update changelog') }}"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,6 +23,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # PAT de um admin: o checkout guarda o token e o git push o reutiliza
+          token: ${{ secrets.RELEASE_TOKEN }}
 
       - name: Instalar git-cliff
         uses: taiki-e/install-action@git-cliff
