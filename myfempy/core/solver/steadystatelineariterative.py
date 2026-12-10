@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from numpy import dot, float64, zeros
+from numpy import dot, float64, zeros, linspace
 from scipy.sparse.linalg import minres
 
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import setSteps, printSolverStep
 
 __docformat__ = "google"
 
@@ -95,30 +95,27 @@ class SteadyStateLinearIterative(Solver):
         fulldofs = Model.modelinfo["fulldofs"]
 
         solution = dict()
-        nsteps = setSteps(solverset["STEPSET"])
+        NStep = setSteps(solverset["STEPSET"])
+        stepStart = solverset["STEPSET"]["start"]
+        stepEnd = solverset["STEPSET"]["end"]
+        step_range = linspace(stepStart, stepEnd, NStep)
         
-        try:
-            stol = solverset["STOL"]
-        except:
-            stol = 1E-30
-
-        try:
-            mite = solverset["MAXITE"]
-        except:
-            mite = 1000
+        stol = solverset.get("STOL", 0.0)
+        mite = solverset.get("MAXITE", 1000)
 
         stiffness = assembly["stiffness"]
         forcelist = assembly["loads"]
 
         U0 = zeros((fulldofs), dtype=float64)
         U1 = zeros((fulldofs), dtype=float64)
-        U = zeros((fulldofs, nsteps), dtype=float64)
+        U = zeros((fulldofs, NStep), dtype=float64)
         Uc = assembly["bcdirnh"]
 
         freedof = constrainsdof["freedof"]
         constdof = constrainsdof["constdof"]
 
-        for step in range(nsteps):
+        for step in range(NStep):
+            printSolverStep((step+1)/NStep)
             forcelist[freedof, step] = forcelist[freedof, step] - dot(
                 stiffness[:, constdof][freedof, :].toarray(), Uc[constdof, step]
             )
@@ -136,4 +133,5 @@ class SteadyStateLinearIterative(Solver):
             U[:, step] = U1
             U0[:] = U1[:]
         solution["U"] = U
+        solution["STEP"] = step_range
         return solution

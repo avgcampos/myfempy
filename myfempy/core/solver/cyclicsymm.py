@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from numpy import (concatenate, flatnonzero, isin, where, zeros, dot)
+from numpy import (concatenate, flatnonzero, isin, where, zeros, dot, linspace)
 from scipy.sparse import block_diag, identity, vstack
 from scipy.sparse.linalg import minres
 
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import setSteps, printSolverStep
 
 __docformat__ = "google"
 
@@ -123,7 +123,6 @@ class StaticLinearCyclicSymm(Solver):
         return AssemblerSR.getDirichletNH(constrains, nodetot, nodedof)
 
     def runSolve(Model, Physic, assembly, constrainsdof, solverset):
-        nsteps = setSteps(solverset["STEPSET"])
         try:
             stol = solverset["STOL"]
             mite = solverset["MAXITE"]
@@ -136,6 +135,10 @@ class StaticLinearCyclicSymm(Solver):
         ni, nl = len(interdof), len(leftdof)
 
         solution = dict()
+        NStep = setSteps(solverset["STEPSET"])
+        stepStart = solverset["STEPSET"]["start"]
+        stepEnd = solverset["STEPSET"]["end"]
+        step_range = linspace(stepStart, stepEnd, NStep)
 
         # ordem dos GDL: internos | esquerda | direita
         order = concatenate((interdof, leftdof, rightdof))
@@ -156,8 +159,9 @@ class StaticLinearCyclicSymm(Solver):
         sF = F[freedof]
 
         u = zeros(ni + nl)
-        U = zeros((Model.modelinfo["fulldofs"], nsteps))
-        for step in range(nsteps):
+        U = zeros((Model.modelinfo["fulldofs"], NStep))
+        for step in range(NStep):
+            printSolverStep((step+1)/NStep)
             du, info = minres(sK, sF[:, step], rtol=stol, maxiter=mite)
             if info != 0:
                 raise RuntimeError(f"minres não convergiu no passo {step} (info={info})")
@@ -165,4 +169,5 @@ class StaticLinearCyclicSymm(Solver):
             U[order, step] = Rcs @ u
 
         solution["U"] = U
+        solution["STEP"] = step_range
         return solution

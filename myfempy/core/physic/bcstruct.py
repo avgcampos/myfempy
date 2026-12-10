@@ -36,30 +36,29 @@ event caused by the use of the program.
 
 """
 
-
 class BoundCondStruct(Physics):
     """Structural Load Class <ConcreteClassService>"""
 
     def getBCApply(Model, bclist):
         boncdnodeaply = np.zeros((1, 4))
         if bclist["TYPE"] == "fixed":
-            bcapp = BoundCondStruct.__BCFixed(Model, bclist)
+            bcapp = BoundCondStruct.BCFixed(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
-        elif bclist["TYPE"] == "displ":
-            bcapp = BoundCondStruct.__BCDispl(Model, bclist)
+        elif bclist["TYPE"] == "displ" or bclist["TYPE"] == "veloc":
+            bcapp = BoundCondStruct.BCDispl(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
         elif bclist["TYPE"] == "cycsym":
-            bcapp = BoundCondStruct.__BCCycSym(Model, bclist)
+            bcapp = BoundCondStruct.BCCycSym(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
         elif bclist["TYPE"] == "bloch":
-            bcapp = BoundCondStruct.__BCBlochPlane(Model, bclist)
+            bcapp = BoundCondStruct.BCBlochPlane(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
         else:
             pass
         boncdnodeaply = boncdnodeaply[1::][::]
         return boncdnodeaply
 
-    def __BCFixed(Model, bclist):
+    def BCFixed(Model, bclist):
         boncdnodeaply = np.zeros((1, 4))
 
         nodelist = [
@@ -84,7 +83,7 @@ class BoundCondStruct(Physics):
         boncdnodeaply = boncdnodeaply[1::][::]
         return boncdnodeaply
 
-    def __BCDispl(Model, bclist):
+    def BCDispl(Model, bclist):
         boncdnodeaply = np.zeros((1, 4))
 
         nodelist = [
@@ -115,7 +114,7 @@ class BoundCondStruct(Physics):
         boncdnodeaply = boncdnodeaply[1::][::]
         return boncdnodeaply
 
-    def __BCCycSym(Model, bclist):
+    def BCCycSym(Model, bclist):
         boncdnodeaply = np.zeros((1, 4))
 
         nodelist = [
@@ -142,7 +141,7 @@ class BoundCondStruct(Physics):
         boncdnodeaply = boncdnodeaply[1::][::]
         return boncdnodeaply
 
-    def __BCBlochPlane(Model, bclist):
+    def BCBlochPlane(Model, bclist):
         boncdnodeaply = np.zeros((1, 4))
 
         nodelist = [

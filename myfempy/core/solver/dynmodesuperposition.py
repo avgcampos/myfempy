@@ -7,7 +7,7 @@ from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 # from myfempy.core.solver.dyneigen import DynamicEigenLinear
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import setSteps, printSolverStep
 
 __docformat__ = "google"
 
@@ -126,15 +126,14 @@ class DynamicModeSuperposition(Solver):
 
         twopi = 2 * pi
         img = 1j
-        freqStart = twopi * solverset["STEPSET"]["start"]
-        freqEnd = twopi * solverset["STEPSET"]["end"]
-        freqStep = setSteps(solverset["STEPSET"])
-        modeEnd = solverset["STEPSET"]["modeEnd"]
+        stepset = solverset["STEPSET"]
+        freqStart = twopi * stepset["start"]
+        freqEnd = twopi * stepset["end"]
+        freqStep = setSteps(stepset)
+        w_range = linspace(freqStart, freqEnd, freqStep)
+        modeEnd = stepset["modeEnd"]
 
-        try:
-            fdam = solverset["DAMP"]
-        except:
-            fdam = 1E-30
+        fdam = solverset.get("DAMP", 0.0)
 
         U = zeros((fulldofs, freqStep), dtype=float64)
 
@@ -155,12 +154,16 @@ class DynamicModeSuperposition(Solver):
         WR = sqrt(WNmin)
         zeta = broadcast_to(fdam, WN_rad.shape)
         PHI_f_in = PHI[f_in_dof[0][0], :]
+        
         U0 = spsolve(sK, sF)
+        
         R = zeros_like(U0)
+
         if solverset.get("RFSC"):
             R = U0 - PHI @ (PHI_f_in/WN_rad)
         
         for ww in range(freqStep):
+            printSolverStep((ww+1)/freqStep)
             try:
                 aux = PHI_f_in/(WN_rad - WF_rad[ww]**2 + 2*img*zeta*WR*WF_rad[ww])
                 U[freedof, ww] = PHI @ aux + R

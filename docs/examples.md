@@ -48,7 +48,7 @@ You can use this code to first test required to check myfempy install
 ![Relatório de Benchmark (PT-BR PDF)](gallery/displ_fixed_beam.png)
 
 ```python linenums="1"
---8<-- "examples/0tutorial.py"
+--8<-- "examples/0_myfempy_gmsh.py"
 ```
 
 #### static_linear_beam3d_LoganBook.py

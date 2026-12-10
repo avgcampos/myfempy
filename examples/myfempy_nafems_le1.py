@@ -22,6 +22,7 @@ modeldata = {
    "MESH": {
         'TYPE': 'gmsh',
         'filename': 'mesh_gmsh',
+        # !!! COLOCAR O ARQUIVO DE MALHA (.msh2) NO DIRETORIO DA SIMULACAO !!!
         "meshimport": {'object': 'nafems_le1_mesh_quad4_fine'}, 
         'meshconfig': {
             'mesh': 'quad4',

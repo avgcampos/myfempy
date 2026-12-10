@@ -19,7 +19,7 @@ modeldata = {
    "MESH": {
         'TYPE': 'gmsh',
         'filename': 'mesh_gmsh',
-        # !!! COLOCAR O CAD NO DIRETORIO DA SIMULACAO !!!
+        # !!! COLOCAR O ARQUIVO CAD (.step) NO DIRETORIO DA SIMULACAO !!!
         'cadimport': {'object': 'tuning_fork.STEP'}, 
         'meshconfig': {
             'mesh': 'tetr4',

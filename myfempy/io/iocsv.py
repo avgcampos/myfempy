@@ -159,13 +159,14 @@ def write2log(Model, Physic, log_data, solstatus, log_file):
         if get_keys.get("u_list"):
             lines.append("")
             lines.append("LIST OF SOLUTIONS")
+            lines.append("DATA: "+solstatus['compute']["SOLUTION"][0]['DATA'])
             model_dict = list(Model.modelinfo["dofs"]["d"].keys())
             dof_header = str(model_dict)[1:-1]
             for row in range(len(solstatus['compute']["SOLUTION"])):
                 lines.append("------------------------")
                 lines.append("{0:<7}{1:<4}".format("STEP", row + 1))
                 lines.append(f"dof, {dof_header}")
-                array_sol = solstatus['compute']["SOLUTION"][row][Model.element.setTitleDeformation()][
+                array_sol = solstatus['compute']["SOLUTION"][row]['VAL'][
                     :, : len(model_dict)
                 ]
                 for line_dof, line in enumerate(array_sol):

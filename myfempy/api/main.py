@@ -20,7 +20,7 @@ from myfempy.io.controllers import (setCoupling, setDomain, setElement,
                                     setPoints2NumericalIntegration, setShape)
 from myfempy.plots.prevplot import preview_plot
 from myfempy.utils.utils import (clear_console, get_about, get_logo,
-                                 get_version, loading_bar_v1, newDir,
+                                 get_version, newDir,
                                  print_console)
 
 __docformat__ = "google"
@@ -103,11 +103,11 @@ class newAnalysis:
         print_console("mesh")
         try:
             modeldata["MESH"]["user_path"] = self.path
+            Material = newAnalysis.__setMaterial(modeldata)
+            Geometry = newAnalysis.__setGeometry(modeldata)
             Mesh = newAnalysis.__setMesh(modeldata)
             Element = newAnalysis.__setElement(modeldata)
             Shape = newAnalysis.__setShape(modeldata)
-            Material = newAnalysis.__setMaterial(modeldata)
-            Geometry = newAnalysis.__setGeometry(modeldata)
             GaussPoints = newAnalysis.__setIntGauss(modeldata)
             logging.info("TRY SET MODEL COMPONENTS -- SUCCESS")
         except KeyError as e:
@@ -204,16 +204,20 @@ class newAnalysis:
             self.physic.forces = []
             logging.warning(f"TRY SET PHYSICS.FORCES -- FAULT: {e}")
 
-        if "COUPLING" in physicdata:
-            coupling_load_zero = self.physic.forces
-            LoadCoup, BoundCond = newAnalysis.__setCoupling(physicdata)
-            self.physic = SetPhysics(self.model, LoadCoup, BoundCond)
-            self.physic.physicdata = physicdata
-            self.physic.forces = np.append(
-                coupling_load_zero,
-                self.physic.getLoadCoup(self.physic.physicdata),
-                axis=0,
-            )
+        try:
+            if "COUPLING" in physicdata:
+                coupling_load_zero = self.physic.forces
+                LoadCoup, BoundCond = newAnalysis.__setCoupling(physicdata)
+                self.physic = SetPhysics(self.model, LoadCoup, BoundCond)
+                self.physic.physicdata = physicdata
+                self.physic.forces = np.append(
+                    coupling_load_zero,
+                    self.physic.getLoadCoup(self.physic.physicdata),
+                    axis=0,
+                )
+                logging.info("TRY SET PHYSICS.COUPLING -- SUCCESS")
+        except Exception as e:
+            logging.warning(f"TRY SET PHYSICS.COUPLING -- FAULT: {e}")
 
         try:
             constrains = self.physic.getBoundCondApply(self.physic.physicdata)
@@ -229,23 +233,7 @@ class newAnalysis:
     def __setAssembly(
         self, Model: object, NCPU: int = None
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-        """Assembles the element equations into the global algebraic system of equations.
-
-        Computes the global linearized matrix structure and updates it incorporating force-term
-        arrays under the current simulation model.
-
-        Args:
-            Model (object): Active model-FE instance containing geometry, material, and integration data.
-            NCPU (int): Number of CPU to run the assembler in multi-core
-
-        Returns:
-            tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]: A tuple containing:
-                - matrix: The assembled global matrix array.
-                - forcelist: The fully-assembled global force load vector list.
-
-        Example:
-            >>> K_global, F_global = FEA.Assembly(Model=FEA.model)
-        """
+        
         is_free_threaded = sysconfig.get_config_var("Py_GIL_DISABLED") == 1
         self.MP = False
         self.NCPU = NCPU
@@ -253,6 +241,7 @@ class newAnalysis:
             self.MP = True
             if NCPU is None:
                 self.NCPU = os.cpu_count() or 4
+        print_console("algeqn")
         try:
             matrix = self.solver.getMatrixAssembler(
                 Model,
@@ -294,10 +283,6 @@ class newAnalysis:
             >>> run_config = {'STEPSET': {'type': 'table', 'start': 0.0, 'end': 1.0, 'step': 1.0}}
             >>> results = FEA.Solve(run_config)
         """
-        print_console("solver")
-        print(">>> RUNNING SOLVER:")
-        print(self.solver.__doc__)
-
         solverset["solverstatus"] = {
             "solvercore": self.solver.__doc__,
             "myfempyversion": get_version(),
@@ -349,6 +334,9 @@ class newAnalysis:
             Uc = np.repeat(Uc, nsteps, axis=1)
         assembly["bcdirnh"] = Uc
 
+        print_console("solve")
+        print(">>> RUNNING SOLVER:")
+        print(self.solver.__doc__)
         try:
             starttime = time()
             solverset["solution"] = self.solver.runSolve(
@@ -360,7 +348,6 @@ class newAnalysis:
             logging.error(f"TRY RUN SOLVER -- FAULT: {e}")
             raise
 
-        print_console("succ")
         return solverset
 
     def PreviewAnalysis(self, previewdata: dict) -> None:
@@ -765,7 +752,7 @@ class newAnalysis:
         Example:
             >>> active_loads = FEA.getLoadApply()
         """
-        return self.physic.getLoadApply(self.physic.physicdata)
+        return self.physic.forces
 
     def getBCApply(self) -> npt.NDArray[np.float64]:
         """Compiles boundary constraint rules into mathematical matrix profiles.
@@ -776,7 +763,7 @@ class newAnalysis:
         Example:
             >>> active_constraints = FEA.getBCApply()
         """
-        return self.physic.getBoundCondApply(self.physic.physicdata)
+        return self.physic.constrains
 
     def getCouplingInterface(self) -> list:
         """Retrieves interaction forces corresponding to physical domain couplings.

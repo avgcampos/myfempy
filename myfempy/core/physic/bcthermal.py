@@ -4,6 +4,7 @@ import numpy as np
 
 from myfempy.core.physic.physics import Physics
 from myfempy.core.utilities import get_nodes_from_list
+from myfempy.core.physic.bcstruct import BoundCondStruct
 
 __docformat__ = "google"
 
@@ -44,70 +45,14 @@ class BoundCondThermal(Physics):
         boncdnodeaply = np.zeros((1, 4))
 
         if bclist["TYPE"] == "insulated":
-            bcapp = BoundCondThermal.__BCFixed(Model, bclist)
+            bcapp = BoundCondStruct.BCFixed(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
 
         elif bclist["TYPE"] == "temperature":
-            bcapp = BoundCondThermal.__BCDispl(Model, bclist)
+            bcapp = BoundCondStruct.BCDispl(Model, bclist)
             boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
 
         else:
             pass
-        boncdnodeaply = boncdnodeaply[1::][::]
-        return boncdnodeaply
-
-    def __BCFixed(Model, bclist):
-        boncdnodeaply = np.zeros((1, 4))
-
-        nodelist = [
-            bclist["DIR"],
-            bclist["LOCX"],
-            bclist["LOCY"],
-            bclist["LOCZ"],
-            bclist["TAG"],
-            bclist["MESHNODE"],
-        ]
-        node_list_bc, dir_fc = get_nodes_from_list(nodelist, Model.coord, Model.regions)
-
-        if bclist["DOF"] == "full":
-            bcdof = 0
-        else:
-            bcdof = Model.modelinfo["dofs"]["d"][bclist["DOF"]]
-
-        for j in range(len(node_list_bc)):
-            bcapp = np.array([[int(node_list_bc[j]), bcdof, 0.0, int(bclist["STEP"])]])
-            boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
-
-        boncdnodeaply = boncdnodeaply[1::][::]
-        return boncdnodeaply
-
-    def __BCDispl(Model, bclist):
-        boncdnodeaply = np.zeros((1, 4))
-
-        nodelist = [
-            bclist["DIR"],
-            bclist["LOCX"],
-            bclist["LOCY"],
-            bclist["LOCZ"],
-            bclist["TAG"],
-            bclist["MESHNODE"],
-        ]
-        node_list_bc, dir_fc = get_nodes_from_list(nodelist, Model.coord, Model.regions)
-
-        bcdof = Model.modelinfo["dofs"]["d"][bclist["DOF"]]
-
-        for j in range(len(node_list_bc)):
-            bcapp = np.array(
-                [
-                    [
-                        int(node_list_bc[j]),
-                        bcdof,
-                        float(bclist["VAL"]),
-                        int(bclist["STEP"]),
-                    ]
-                ]
-            )
-            boncdnodeaply = np.append(boncdnodeaply, bcapp, axis=0)
-
         boncdnodeaply = boncdnodeaply[1::][::]
         return boncdnodeaply

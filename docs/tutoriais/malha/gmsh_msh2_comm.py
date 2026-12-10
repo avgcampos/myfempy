@@ -1,6 +1,6 @@
 '''
 
-Geração da malha com gmsh/ importação de malha (.vtk) externa
+Geração da malha com gmsh/ importação de malha (.msh) externa
 
 Necessario instalação prévia do gmsh (não nativo do myfempy)
 

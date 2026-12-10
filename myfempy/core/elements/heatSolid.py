@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from numpy import (abs, array, array2string, concatenate, dot, float64, in1d,
+from numpy import (abs, array, array2string, ndarray, dot, float64, isin,
                    int32, ix_, sqrt, unique, where, zeros)
 
 from myfempy.core.elements.structSolid import StructuralSolid
@@ -85,6 +85,30 @@ class HeatSolid(Element):
         K_elem_mat = getIntNumK(pt, wt, intgauss, elementcoord, elemdof, nodedof, H, C)
         return K_elem_mat
 
+    def getMassConsistentMat(
+        inci,
+        coord,
+        tabmat,
+        tabgeo,
+        elementcoord,
+        R,
+        elemdof,
+        getIntNumM,
+        intgauss,
+        pt,
+        wt,
+        element_number,
+    ):
+        elem_set = StructuralSolid.getElementSet()
+        nodedof = len(elem_set["dofs"]["d"])
+        if R is None or type(R) is ndarray:
+            R = tabmat[int(inci[element_number, 2]) - 1]["RHO"]
+        C = tabmat[int(inci[element_number, 2]) - 1]["SHM"]
+        CR = C * R
+        M_elem_mat = zeros((elemdof, elemdof), dtype=FLT64)
+        M_elem_mat = getIntNumM(pt, wt, intgauss, elementcoord, elemdof, nodedof, CR)
+        return M_elem_mat
+
     def getUpdateMatrix(Model, matrix, addval):
         nodedof = Model.modelinfo["nodedof"]
         type_shape = Model.modelinfo["shape"]
@@ -95,7 +119,7 @@ class HeatSolid(Element):
         for ee in range(len(elmlist)):
             nodelist = Model.shape.getNodeList(Model.inci, elmlist[ee] - 1)
             elementcoord = Model.shape.getNodeCoord(Model.coord, nodelist)
-            test = in1d(nodelist, nodelistconv, assume_unique=True)
+            test = isin(nodelist, nodelistconv, assume_unique=True)
             nodes_conec = where(test == True)[0]
             if len(nodes_conec) < 3:
                 pass

@@ -27,8 +27,11 @@ from .core.solver.homogenplaneinfperiodic import HomogenizationPlaneBCPeriodic
 from .core.solver.phonocrystalinplane import PhononicCrystalPlaneBCPeriodic
 from .core.solver.steadystatelinear import SteadyStateLinear
 from .core.solver.steadystatelineariterative import SteadyStateLinearIterative
+# from .core.solver.dyntimeintcdexplicity import DynamicTimeIntegrationCDExplicit # ERROR !!!
+from .core.solver.dyntimeintnewimplicit import DynamicTimeIntegrationNewmarkImplicit
+from .core.solver.dyntimeinteulerimplicit import DynamicTimeIntegrationEulerImplicit
 # VERSION
-from .utils.utils import get_version
+from .utils.utils import get_version, get_about
 
 __version__ = get_version()
 __author__ = "Antonio Vinicius Garcia Campos"
@@ -36,56 +39,34 @@ __license__ = "GPLv3"
 __email__ = "antviniciuscampos@gmail.com"
 
 __docformat__ = "google"
-__doc__ = """
-myfempy
-=======
-
-myfempy is a python package based on finite element method to multiphysics
-analysis. The code is open source and *intended for educational and scientific
-purposes only, not recommended to commercial use. The name myfempy is an acronym
-for MultiphYsics Finite Elements Module to PYthon. You can help us by contributing
-with the main project, send us a mensage on https://github.com/avgcampos/myfempy/discussions/10
-If you use myfempy in your research, the  developers would be grateful if you 
-could cite in your work.
-						
-Web Documentation:
-------------------
-For examples and a description of the API, please visit the online documentation.: https://myfempy.readthedocs.io
-
-Example:
---------
-from myfempy import newAnalysis, SteadyStateLinear
-FEA = newAnalysis(SteadyStateLinear)
-FEA.Model(modeldata:dict)
-FEA.Physic(physicdata:dict)
-FEA.Solve(solverset:dict)
-FEA.PostProcess(postprocset:dict)
-
-"""
+__doc__ = get_about
 
 __all__ = [
     "__version__",
     "newAnalysis",
     "SteadyStateLinear",
     "SteadyStateLinearIterative",
-    "StaticLinearCyclicSymm",
     "DynamicEigenLinear",
+    "DynamicEigenLinearSimpleSys",
     "DynamicHarmonicResponseLinear",
     "DynamicModeSuperposition",
-    "DynamicEigenLinearSimpleSys",
-    "HomogenizationPlane",
+    # "DynamicTimeIntegrationCDExplicity",
+    "DynamicTimeIntegrationNewmarkImplicit",
+    "DynamicTimeIntegrationEulerImplicit",
+    "StaticLinearCyclicSymm",
+    # "HomogenizationPlane",
     "HomogenizationPlaneBCPeriodic",
     "PhononicCrystalPlaneBCPeriodic",
-    "Mesh",
-    "Shape",
-    "Element",
-    "Geometry",
-    "Material",
-    "Physics",
     "PlaneStress",
     "PlaneStrain",
     "UniAxialStress",
     "SolidElastic",
     "HeatPlane",
     "HeatSolid",
+    "Mesh",
+    "Element",
+    "Shape",
+    "Material",
+    "Geometry",
+    "Physics",
 ]

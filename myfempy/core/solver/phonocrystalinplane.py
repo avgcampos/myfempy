@@ -71,7 +71,7 @@ class PhononicCrystalPlaneBCPeriodic(Solver):
     
 
     def getLoadAssembler(loadaply, nodetot, nodedof):
-        return empty(
+        return zeros(
             (
                 nodedof * nodetot,
                 len(unique(loadaply[:, 3])),
@@ -143,7 +143,12 @@ class PhononicCrystalPlaneBCPeriodic(Solver):
         return freedof, fixedof, constdof
 
     def getDirichletNH(constrains, nodetot, nodedof):
-        return AssemblerSR.getDirichletNH(constrains, nodetot, nodedof)
+        return zeros(
+            (
+                nodedof * nodetot,
+                len(unique(constrains[:, 3])),
+            )
+        )
 
 
     def runSolve(Model, Physic, assembly, constrainsdof, solverset):
@@ -207,7 +212,7 @@ class PhononicCrystalPlaneBCPeriodic(Solver):
 
         solution = dict()
         solution["U"] = zeros((fulldofs, n_mu), dtype=float64)
-        solution["FREQ"] = freq_waves
+        solution["FREQ"] = freq_waves / (2 * pi)
         solution["IBZRANGE"] = tot_steps
         return solution
 

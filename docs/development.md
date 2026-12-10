@@ -56,8 +56,8 @@ Implement the following analysis solutions:
 		- [ADDED] Harmonic (Modal)
 
 	2. Transient Response
-
-		- [ ] Algo. Newmark
+		- [ADDED] Algo. Euler Implicit (First Order Sys)
+		- [ADDED] Algo. Newmark Implicit
 
 	3. Non-Linear
 
@@ -268,7 +268,6 @@ For more details, see the object-oriented code bridge pattern
 |   |   utils.py
 
 ```
-
 
 ## General Styles Used in the Myfempy Project
 

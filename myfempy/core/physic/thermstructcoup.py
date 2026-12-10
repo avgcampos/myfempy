@@ -45,7 +45,7 @@ class ThermalStructuralCoupling(Physics):
 
     def getLoadApply(Model, coupling):
         forcenodeaply = np.zeros((1, 4))
-        if coupling["TYPE"] == "thermalstress":  # thermo stress mechanical
+        if coupling["TYPE"] == "thermal-stress":  # thermo stress mechanical
             fapp = ThermalStructuralCoupling.ForceThermalStress(Model, coupling)
             forcenodeaply = np.append(forcenodeaply, fapp, axis=0)
         else:
@@ -61,7 +61,7 @@ class ThermalStructuralCoupling(Physics):
         tabgeo = Model.tabgeo
         intgauss = Model.intgauss
 
-        strain_thermal = Model.material.getStrainThermal(coupling["GRADTEMP"])
+        strain_thermal = Model.material.getStrainThermal(coupling['compute']["GRADTEMP"])
 
         for ee in range(inci.shape[0]):
             force_value_vector, nodelist = (
@@ -130,6 +130,8 @@ class ThermalStructuralCoupling(Physics):
         element_number,
     ):
         # body force
+        elem_set = Model.element.getElementSet()
+        H = elem_set["H"]
         nodedof = Model.modelinfo["nodedof"]
         shape = Model.modelinfo["shape"]
         edof = Model.modelinfo["elemdof"]
@@ -152,7 +154,7 @@ class ThermalStructuralCoupling(Physics):
                     invJ = Model.shape.getinvJacobi(
                         np.array([pt[ip], pt[jp], pt[kp]]), elementcoord, nodedof
                     )
-                    B = Model.element.getB(diffN, invJ)
+                    B = Model.shape.getB(H, invJ, diffN)
                     force_value_vector += np.dot(
                         np.dot(B.transpose(), C), strain_thermal.reshape((-1, 1))
                     ) * (a * abs(detJ) * wt[ip] * wt[jp] * wt[kp])

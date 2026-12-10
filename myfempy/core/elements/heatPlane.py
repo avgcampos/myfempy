@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from numpy import (abs, array, array2string, concatenate, dot, float64, in1d,
+from numpy import (abs, array, array2string, ndarray, dot, float64,  isin,
                    int32, ix_, sqrt, unique, where, zeros)
 
 from myfempy.core.elements.structPlane import StructuralPlane
@@ -88,6 +88,31 @@ class HeatPlane(Element):
         )
         return K_elem_mat
 
+    def getMassConsistentMat(
+        inci,
+        coord,
+        tabmat,
+        tabgeo,
+        elementcoord,
+        R,
+        elemdof,
+        getIntNumM,
+        intgauss,
+        pt,
+        wt,
+        element_number,
+    ):
+        elem_set = StructuralPlane.getElementSet()
+        nodedof = len(elem_set["dofs"]["d"])
+        if R is None or type(R) is ndarray:
+            R = tabmat[int(inci[element_number, 2]) - 1]["RHO"]
+        C = tabmat[int(inci[element_number, 2]) - 1]["SHC"]
+        CR = C * R
+        t = tabgeo[int(inci[element_number, 3] - 1)]["THICKN"]
+        M_elem_mat = zeros((elemdof, elemdof), dtype=FLT64)
+        M_elem_mat = getIntNumM(pt, wt, intgauss, elementcoord, elemdof, nodedof, CR, t)
+        return M_elem_mat
+
     def getUpdateMatrix(Model, matrix, addval):
         nodedof = Model.modelinfo["nodedof"]
         type_shape = Model.modelinfo["shape"]
@@ -99,7 +124,7 @@ class HeatPlane(Element):
             nodelist = Model.shape.getNodeList(Model.inci, elmlist[ee] - 1)
             elementcoord = Model.shape.getNodeCoord(Model.coord, nodelist)
             t = Model.tabgeo[int(Model.inci[elmlist[ee] - 1, 3] - 1)]["THICKN"]
-            test = in1d(nodelist, nodelistconv, assume_unique=True)
+            test = isin(nodelist, nodelistconv, assume_unique=True)
             nodes_conec = where(test == True)[0]
             if len(nodes_conec) < 2:
                 pass

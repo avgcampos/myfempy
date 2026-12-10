@@ -306,7 +306,7 @@ def setDomain(set_domain):
         from myfempy.core.physic.loadthermal import LoadThermal
         return LoadThermal, BoundCondThermal
 
-    elif set_domain["DOMAIN"] == "fluidflow":
+    elif set_domain["DOMAIN"] == "fluid":
         pass
 
     else:
@@ -315,17 +315,16 @@ def setDomain(set_domain):
 
 def setCoupling(set_coupling):
     # themal structural iteration
-    if set_coupling["TYPE"] == "thermalstress":
+    if set_coupling["TYPE"] == "thermal-stress":
         from myfempy.core.physic.bcstruct import BoundCondStruct
-        from myfempy.core.physic.thermstructcoup import \
-            ThermalStructuralCoupling
+        from myfempy.core.physic.thermstructcoup import ThermalStructuralCoupling
         return ThermalStructuralCoupling, BoundCondStruct
 
     # fluidflow structural iteration
-    # elif physicdata["COUPLING"]['TYPE'] == "fsi":
+    # elif physicdata["COUPLING"]['TYPE'] == "fluidflow-load":
 
     # acoustic structural iteration
-    # elif physicdata["COUPLING"]['TYPE'] == "asi":
+    # elif physicdata["COUPLING"]['TYPE'] == "wave":
 
     else:
         pass

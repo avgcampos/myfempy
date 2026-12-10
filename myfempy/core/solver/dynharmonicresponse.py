@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from numpy import empty, float64, linspace, pi, unique, zeros, array
+from numpy import empty, float64, linspace, pi, unique, zeros, array, sort, sqrt
 from numpy.linalg import solve
-from scipy.sparse.linalg import spsolve
+from scipy.sparse.linalg import spsolve, eigsh
 
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import setSteps, printSolverStep
 
 __docformat__ = "google"
 
@@ -127,25 +127,31 @@ class DynamicHarmonicResponseLinear(Solver):
 
         twopi = 2 * pi
         img = 1j
-        freqStart = twopi * solverset["STEPSET"]["start"]
-        freqEnd = twopi * solverset["STEPSET"]["end"]
-        freqStep = setSteps(solverset["STEPSET"])
+        stepset = solverset["STEPSET"]
+        freqStart = twopi * stepset["start"]
+        freqEnd = twopi * stepset["end"]
+        freqStep = setSteps(stepset)
         w_range = linspace(freqStart, freqEnd, freqStep)
+        modeEnd = stepset["modeEnd"]
         
-        try:
-            fdam = solverset["DAMP"]
-        except:
-            fdam = 1E-30
+        fdam = solverset.get("DAMP", 0.0)
 
         U = zeros((fulldofs, freqStep), dtype=float64)
 
-        alpha, beta = DynamicHarmonicResponseLinear.__rayleigh_from_zeta(freqStart, freqEnd, fdam, fdam)
-
         sK = stiffness[:, freedof][freedof, :]
         sM = mass[:, freedof][freedof, :]
-        sC = alpha * sM + beta * sK
         sF = forcelist[freedof, 0]
+
+        # Amortecimento de Rayleigh
+        LAMB = eigsh(A=sK, M=sM, k=max(modeEnd, 2), sigma=1e-9,
+                        which="LM", return_eigenvectors=False)
+        WN_rad = sort(sqrt(LAMB))
+        a_ray, b_ray = DynamicHarmonicResponseLinear.__rayleigh_from_zeta(
+            WN_rad[0], WN_rad[-1], fdam, fdam)
+        sC = a_ray * sM + b_ray * sK
+
         for ww in range(freqStep):
+            printSolverStep((ww+1)/freqStep)
             Zw = sK - (w_range[ww]**2) * sM + (img * w_range[ww]) * sC
             try:
                 U[freedof, ww] = spsolve(A=Zw, b=sF)

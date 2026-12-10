@@ -48,6 +48,13 @@ class setPostProcess:
         postprocdata["SOLUTION"] = []
         SOLUTION = postprocset["SOLVERDATA"]["solution"]["U"]
 
+        postprocdata["STEPLIST"] = []
+        try:
+            STEPLIST = postprocset["SOLVERDATA"]["solution"]["STEP"]
+            postprocdata["STEPLIST"] = STEPLIST
+        except:
+            postprocdata["STEPLIST"] = ['NULL']
+
         postporc_result = dict()
 
         if "structural" in postprocset["COMPUTE"].keys():
@@ -73,7 +80,10 @@ class setPostProcess:
                     )
 
                     postprocdata["SOLUTION"].append(
-                        {sol_title: result_solu[st, :, :], "STEP": st + 1}
+                        {   
+                            "DATA": sol_title,
+                            "VAL": result_solu[st, :, :],
+                            "STEP": st + 1}
                     )
 
                 if (
@@ -190,7 +200,10 @@ class setPostProcess:
                     )
 
                     postprocdata["SOLUTION"].append(
-                        {sol_title: result_solu[st, :, :], "STEP": st + 1}
+                        {   
+                            "DATA": sol_title,
+                            "VAL": result_solu[st, :, :],
+                            "STEP": st + 1}
                     )
 
                 if (
@@ -473,8 +486,21 @@ class setPostProcess:
             val_Y = postporc_result["SOLUTION"][plotset["step"]][postprocset["PLOT"]["u"]["val"]][
                 hist_node[0] - 1, postprocset["PLOT"]["u"]["dof"] - 1
             ]
-            val_X = plotset["step"] + 1
+            val_X = postporc_result["STEPLIST"][plotset["step"]]
             xlabel = "STEP"
+            ylabel = "U NODE: " + str(hist_node)
+
+        elif "time" in postprocset["PLOT"].keys():
+            node_coordX = float(postprocset["PLOT"]["time"]["x"])
+            node_coordY = float(postprocset["PLOT"]["time"]["y"])
+            node_coordZ = float(postprocset["PLOT"]["time"]["z"])
+            hist_node = search_nodexyz(
+                node_coordX, node_coordY, node_coordZ, coord, 1e-6
+            )
+            val_Y = postporc_result["SOLUTION"][plotset["step"]]['VAL'][
+                    hist_node[0] - 1, postprocset["PLOT"]["time"]["dof"] - 1]
+            val_X = postporc_result["STEPLIST"][plotset["step"]]
+            xlabel = "TIM STEP"
             ylabel = "U NODE: " + str(hist_node)
 
         elif "freq" in postprocset["PLOT"].keys():

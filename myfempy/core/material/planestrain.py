@@ -53,7 +53,7 @@ class PlaneStrain(Material):
         # material elasticity
         E = tabmat[int(inci[element_number, 2]) - 1]["EXX"]
         # material poisson ratio
-        v = tabmat[int(inci[element_number, 2]) - 1]["VXX"]
+        v = tabmat[int(inci[element_number, 2]) - 1]["VXY"]
 
         D = np.zeros((3, 3), dtype=FLT64)
         D[0, 0] = E * (1.0 - v) / ((1 + v) * (1.0 - 2.0 * v))

@@ -2,15 +2,16 @@
 ==============================================================================
 MYFEMPY example runscript
 ==============================================================================
-@File    :   0tutorial.py
+@File    :   0_myfempy_gmsh.py
 @Date    :   2026/02/03
 @Author  :   Antonio V. G. Campos
 @Description : This example can be used as an initial analysis to test the complete
 installation of the myfempy code. A report (PT-BR) is available to verify the program's
 compatibility. See the user guide or _help_ for more information about commands.
 
-Usage: >>> python 0tutorial.py
+Usage: >>> python 0_myfempy_gmsh.py
 """
+
 # ===============================================================================
 # imports, set SteadyStateLinear as a Solver or SteadyStateLinearIterative, see help
 # ===============================================================================
@@ -27,7 +28,7 @@ fea = newAnalysis(SteadyStateLinear)
 # set material prop.
 # ===============================================================================
 mat = {
-    "NAME": "aco",
+    "NAME": "stell",
     "VXY": 0.30,
     "EXX": 200E3,       # N/mm^2 --> MPa
     }
@@ -36,7 +37,7 @@ mat = {
 # set geometry prop.
 # ===============================================================================
 geo = {
-    "NAME": "sec",
+    "NAME": "section",
     "THICKN": 40,
     }
 
@@ -153,20 +154,21 @@ fea.PreviewAnalysis(previewset)
 # ===============================================================================
 # SOLVER
 # ===============================================================================
-solverset = {"STEPSET": {'type': 'table',  # mode, freq, time ...
-                        'start': 0,
-                        'end': 1,
-                        'step': 1},
-            }
+solverset = {
+    'STEPSET':{
+        'start':0,
+        'end':1,
+        'step':1
+    },
+}
 solverdata = fea.Solve(solverset)
 
 # ===============================================================================
 # post process
 # ===============================================================================
 postprocset = {"SOLVERDATA": solverdata,
-                "COMPUTER": {'structural': {'displ': True, 'stress': True}},
-                "PLOTSET": {'show': True, 'filename': 'output', 'savepng': True},
-                # "TRACKER": {'point': {'x': 0, 'y': 0, 'z': 0, 'dof':1}},
+                "COMPUTE": {'structural': {'displ': True, 'stress': True}},
+                "POSTSET": {'show': True, 'filename': 'output', 'savepng': True},
                 "REPORT": {'log': True, 'get': {'nelem': True, 'nnode': True}}, #'coord': True
             }
 postprocdata = fea.PostProcess(postprocset)

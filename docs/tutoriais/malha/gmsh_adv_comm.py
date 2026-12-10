@@ -7,22 +7,27 @@ Necessario instalação prévia do gmsh (não nativo do myfempy)
 
 # Imports
 
-from myfempy import ModelGen
-from myfempy import Solver
-from myfempy import PostProcess
-from myfempy import postproc_plot
-from myfempy import preview_plot
+from myfempy import newAnalysis
+from myfempy import SteadyStateLinearIterative
 
-import sys
+fea = newAnalysis(SteadyStateLinearIterative)
 
 # Definição do material, geometria 
 
-mat = {
-    "NAME": "material",
-    "VXX": 0.25,
-    "EXX": 200E6,
-    "MAT": 'isotropic',
-    "DEF": 'planestress'
+mat1 = {
+    "NAME": "mat1",
+    }
+
+mat2 = {
+    "NAME": "mat2",
+    }
+
+mat3 = {
+    "NAME": "mat3",
+    }
+
+mat4 = {
+    "NAME": "mat4",
     }
 
 geo = {
@@ -48,36 +53,51 @@ lines = [[1, 2],
 
 plane = [[1, 2, 3, 4, 5]]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04a',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'circle': circle,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 5,
-                         'meshmap': {'on': True,
-                                     'edge': 'all', #'all'
-                                    #  "numbernodes": 10,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-previewset = {'RENDER': {'filename': 'tutorial_04a',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {'point': True,
-                                      'edge': True}},
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo],
+    },
+}
+fea.Model(modeldata)
+
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_1', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 # Placa completa multiplos furos (dia. 10, 10, 30 mm) estado plano (malha quad 4) 200 x 200 mm
 
@@ -109,41 +129,51 @@ plane = [[1, 2, 3, 4],
         [7]
         ]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04b',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'circle': circle,
-                     'planelist': plane,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 10,
-                        #  'meshmap': {'on': True,
-                        #              'edge': [5], #'all'
-                        #              "numbernodes": 60,
-                        #              }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1,mat2,mat3,mat4],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo,geo,geo,geo],
+    },
+}
+fea.Model(modeldata)
 
-previewset = {'RENDER': {'filename': 'tutorial_04b',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            # 'point': True,
-                            # 'edge': True,
-                            'surf': True
-                                      }},
-            'LABELS': {'show': True, 'lines': True, 'scale': 0.2},
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_2', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 # Placa completa furo quadrado central (dia. 50 mm) estado plano (malha quad 4) 200 x 200 mm
 
@@ -175,39 +205,50 @@ plane = [[1, 2, 3, 4],
         # [5, 6, 7, 8]
         ]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04c',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 2,
-                         'meshmap': {'on': True,
-                                     'edge': 'all', #'all'
-                                    #  "numbernodes": 10,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo],
+    },
+}
+fea.Model(modeldata)
 
-previewset = {'RENDER': {'filename': 'tutorial_04c',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            'point': True,
-                            # 'edge': True,
-                            # 'surf': True
-                            }},
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_3', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 # Duas Placa composta estado plano (malha quad 4) 200 x 200 mm
 
@@ -235,39 +276,49 @@ plane = [[1, 2, 3, 4], # plane 1
         [5, 6, 7, 2],  # plane 2
         ]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04d',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 5,
-                         'meshmap': {'on': True,
-                                     'edge': [2, 6], #'all'
-                                     "numbernodes": 10,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1,mat2],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo,geo],
+    },
+}
+fea.Model(modeldata)
 
-modelinfo = ModelGen.get_model(meshdata)
-
-previewset = {'RENDER': {'filename': 'tutorial_04d',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            # 'point': True,
-                            'edge': True,
-                            # 'surf': True
-                            }},
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_4', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 
 # Duas Placa composta com furo em 0,0,0 (dia. 50 mm) estado plano (malha quad 4) 200 x 200 mm
@@ -298,40 +349,51 @@ plane = [[1, 2, 3, 4, 8], # plane 1
         [5, 6, 7, 2],  # plane 2
         ]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04e',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'circle': circle,
-                     'planelist': plane,
-                     'meshconfig': {
-                         'mesh': 'tria3',   #quad4
-                         'elem': 'plane31', #plane41
-                         'sizeelement': 10,
-                         'meshmap': {'on': True,
-                                     'edge': [8], #'all'
-                                     "numbernodes": 20,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1,mat2],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo,geo],
+    },
+}
+fea.Model(modeldata)
 
-previewset = {'RENDER': {'filename': 'tutorial_04e',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            # 'point': True,
-                            'edge': True,
-                            # 'surf': True
-                            }},
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_5', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 
 # disco (dia. 200 mm) com furo central (dia. 100 mm) estado plano (malha quad 4)
@@ -353,39 +415,51 @@ circle = [[200, [0, 0, 0], ['0', '2*Pi']],[100, [0, 0, 0], ['0', '2*Pi']]]
 
 plane = [[1],[-2]]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04f',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'circle': circle,
-                     'meshconfig': {
-                         'mesh': 'tria3',   #quad4
-                         'elem': 'plane31', #plane41
-                         'sizeelement': 40,
-                         'meshmap': {'on': True,
-                                     'edge': 'all', #'all'
-                                    #  "numbernodes": 80,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-previewset = {'RENDER': {'filename': 'tutorial_04f',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            'edge': True,
-                            # 'surf': True
-                            }},
-            # 'LABELS': {'show': True, 'lines': True, 'scale': 10},
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo],
+    },
+}
+fea.Model(modeldata)
+
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_6', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 
 # 1/4 de placa com bara no furo central (dia. 100 mm) estado plano (malha quad 4) 200 x 200 mm
@@ -409,39 +483,52 @@ circle = [[50, [0, 0, 0], ['0', 'Pi/2']]]
 
 plane = [[1, 2, 3, 4, 7],[5, 6, 7]]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04g',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'circle': circle,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 10,
-                         'meshmap': {'on': True,
-                                     'edge': [7], #'all'
-                                    #  "numbernodes": 10,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-previewset = {'RENDER': {'filename': 'tutorial_04g',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                                # 'point': True,
-                                # 'edge': True,
-                                'surf': True,
-                                }},
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1,mat2],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo,geo],
+    },
+}
+fea.Model(modeldata)
+
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_7', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)
 
 
 #-----------------------------------------------------
@@ -467,36 +554,48 @@ circle = [[50, [0, 0, 0], ['0', 'Pi/4']],    # 6
 plane = [[1, 5, 6, 4],
          [5, 2, 3, 7]]
 
-meshdata = {"GMSH": {'filename': 'tutorial_04h',
-                     'pointlist': points,
-                     'linelist': lines,
-                     'planelist': plane,
-                     'circle': circle,
-                     'meshconfig': {
-                         'mesh': 'quad4',   #quad4
-                         'elem': 'plane41', #plane41
-                         'sizeelement': 10,
-                         'meshmap': {'on': True,
-                                     'edge': 'all', #'all'
-                                     "numbernodes": 10,
-                                     }
-                         }
-                     },
-            "PROPMAT": [mat],
-            "PROPGEO": [geo],
+modeldata = {
+   "MESH": {
+        'TYPE': 'gmsh',
+        'filename': 'gmsh_basic',
+        'pointlist': points,
+        'linelist': lines,
+        'planelist': plane,
+        'circle': circle,
+        'meshconfig': {
+            'mesh': 'quad4',   #quad4
+            'sizeelement': 20,
+            # 'extrude': 20,
+            'meshmap': {'on': True,
+                        'edge':'all', #'all'
+                        # "numbernodes": [50],
             }
+            # 'reordermesh': True,
+            }
+    },
 
-modelinfo = ModelGen.get_model(meshdata)
+    "ELEMENT": {
+        'TYPE': 'structplane',
+        'SHAPE': 'quad4',
+        # 'INTGAUSS': 4,
+    },
 
-previewset = {'RENDER': {'filename': 'tutorial_04h',
-                         'show': True, 'scale': 10,
-                         'savepng': True,
-                         'lines': True,
-                         'plottags': {
-                            'point': True,
-                            # 'edge': True
-                            }},
-            # 'LABELS': {'show': True, 'lines': True, 'scale': 0.5},   
+    "MATERIAL": {
+        "MAT": 'planestress',
+        "TYPE": 'isotropic',
+        "PROPMAT": [mat1,mat2],
+    },
+    
+    "GEOMETRY": {
+        "GEO": 'thickness',
+        "PROPGEO": [geo,geo],
+    },
+}
+fea.Model(modeldata)
+
+previewset = {'RENDER': {'filename': 'tutorial_gmsh_adv_8', 'show': True, 'scale': 4, 'savepng': True, 'lines': True,
+                         'plottags': {'line': True}
+                         },
+            #   'LABELS': {'show': True, 'lines': True, 'scale': 1},
               }
-
-preview_plot(previewset, modelinfo)
+fea.PreviewAnalysis(previewset)

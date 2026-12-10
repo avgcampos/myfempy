@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import scipy.sparse as sp
-from numpy import dot, float64, zeros
+from numpy import dot, float64, zeros, linspace
 from scipy.sparse.linalg import spsolve
 
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import setSteps, printSolverStep
 
 __docformat__ = "google"
 
@@ -97,20 +97,24 @@ class SteadyStateLinear(Solver):
         fulldofs = Model.modelinfo["fulldofs"]
 
         solution = dict()
-        nsteps = setSteps(solverset["STEPSET"])
+        NStep = setSteps(solverset["STEPSET"])
+        stepStart = solverset["STEPSET"]["start"]
+        stepEnd = solverset["STEPSET"]["end"]
+        step_range = linspace(stepStart, stepEnd, NStep)
 
         stiffness = assembly["stiffness"]
         forcelist = assembly["loads"]
 
         U0 = zeros((fulldofs), dtype=float64)
         U1 = zeros((fulldofs), dtype=float64)
-        U = zeros((fulldofs, nsteps), dtype=float64)
+        U = zeros((fulldofs, NStep), dtype=float64)
         Uc = assembly["bcdirnh"]
 
         freedof = constrainsdof["freedof"]
         constdof = constrainsdof["constdof"]
 
-        for step in range(nsteps):
+        for step in range(NStep):
+            printSolverStep((step+1)/NStep)
             forcelist[freedof, step] = forcelist[freedof, step] - dot(
                 stiffness[:, constdof][freedof, :].toarray(), Uc[constdof, step]
             )
@@ -125,4 +129,5 @@ class SteadyStateLinear(Solver):
             U[:, step] = U1
             U0[:] = U1[:]
         solution["U"] = U
+        solution["STEP"] = step_range
         return solution

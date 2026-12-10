@@ -98,7 +98,9 @@ def preview_plot(Model, previewset, path, Physic=None):
     # 5. Física (Forças e Restrições) com tratamento seguro
     if Physic is not None:
         if hasattr(Physic, "forces"):
-            previewset["forces"] = Physic.forces
+            _, idx = np.unique(Physic.forces[:, 0], return_index=True)
+            force_node_unique = Physic.forces[idx]
+            previewset["forces"] = force_node_unique
         if hasattr(Physic, "constrains"):
             previewset["constrains"] = Physic.constrains
 
@@ -223,14 +225,14 @@ if VEDO_AVAILABLE:
         # 5. Numeração de Nós e Elementos (numb)
         if render.get("numb", True):
             node_points = coord[:, 1:4]
-            actors.append(vedo.Points(node_points, c="yellow", r=5))
+            actors.append(vedo.Points(node_points, c="red", r=5))
 
             for idx, pt in enumerate(node_points):
                 node_id_str = (
                     str(int(coord[idx, 0])) if coord.shape[1] > 3 else str(idx + 1)
                 )
                 actors.append(
-                    vedo.Text3D(node_id_str, pos=pt, s=scala_view * 0.6, c="yellow")
+                    vedo.Text3D(node_id_str, pos=pt, s=scala_view * 0.6, c="red")
                 )
 
             if "inci" in previewset and previewset["inci"] is not None:
@@ -242,7 +244,7 @@ if VEDO_AVAILABLE:
                         centroid = np.mean(coord[nodes_in_elem, 1:4], axis=0)
                         actors.append(
                             vedo.Text3D(
-                                str(idx + 1), pos=centroid, s=scala_view * 0.8, c="cyan"
+                                str(idx + 1), pos=centroid, s=scala_view * 0.8, c="red"
                             )
                         )
 

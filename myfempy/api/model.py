@@ -130,7 +130,7 @@ class SetModel:
         mat_lib = dict()
         mat_prop = dict()
         key_mat_list = {
-            "EXX": "EXX",
+            "EXX": "EXX",   
             "VXY": "VXY",
             "GXY": "GXY",
             "EYY": "EYY",
@@ -144,6 +144,7 @@ class SetModel:
             "KYY": "KYY",
             "KZZ": "KZZ",
             "CTE": "CTE",
+            "SHC": "SHC",
             "VIS": "VIS",
             "STIFK": "STIFK",
             "STIFR": "STIFR",
@@ -174,6 +175,7 @@ class SetModel:
                 "KYY": mat_prop["KYY"],
                 "KZZ": mat_prop["KZZ"],
                 "CTE": mat_prop["CTE"],
+                "SHC": mat_prop["SHC"],
                 "VIS": mat_prop["VIS"],
                 "STIFK": mat_prop["STIFK"],
                 "STIFR": mat_prop["STIFR"],

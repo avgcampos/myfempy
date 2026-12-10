@@ -5,8 +5,9 @@ import numpy as np
 
 # ===============================================================================
 #                                   FEA
+# Bench Link:
+# https://su2code.github.io/tutorials/Linear_Elasticity/
 # ===============================================================================
-
 fea = newAnalysis(SteadyStateLinear)
 
 mat = {
@@ -16,11 +17,11 @@ mat = {
     }
 
 geo = {"NAME": "geo1",
-       "THICKN": 1.0}
+       "THICKN": 1.0/1000}
 
 # MODEL SET
-LX = 0.5
-LY = 10 
+LX = 0.5/1000
+LY = 10/1000
 
 # gmsh config
 points = [
@@ -50,8 +51,8 @@ modeldata = {
         'linelist': lines,
         'planelist': plane,
         'meshconfig': {
-            'mesh': 'quad8',
-            'sizeelement': 0.1,
+            'mesh': 'quad4',
+            'sizeelement': 0.1/1000,
             'meshmap': {'on': True,
                         'edge': 'all',
                     #  "numbernodes": 10,
@@ -61,7 +62,7 @@ modeldata = {
 
     "ELEMENT": {
         'TYPE': 'structplane',
-        'SHAPE': 'quad8',
+        'SHAPE': 'quad4',
         # 'INTGAUSS': 7,
     },
 
@@ -83,7 +84,7 @@ f1 = {
     'DOF': 'fx',
     'DIR': 'edgex',
     'LOC': {'x': 0, 'y': 999, 'z': 0},
-    'VAL': [1.0],
+    'VAL': [1000.0],
     }
 
 bc1 = {
@@ -114,6 +115,8 @@ solverset = {"STEPSET": {'type': 'table',
                         'start': 0,
                         'end': 1,
                         'step': 1},
+            # 'STOL': 1E-30,
+            # 'MAXITE': 1000,
              }
 solverdata = fea.Solve(solverset)
 

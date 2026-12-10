@@ -117,8 +117,8 @@ class LoadThermal(Physics):
         fc_type_dof = Model.modelinfo["dofs"]["f"][forcelist["DOF"]]
         for ee in range(inci.shape[0]):
             if (
-                Model.modelinfo["type_shape"] == "hexa8"
-                or Model.modelinfo["type_shape"] == "tetr4"
+                Model.modelinfo["shape"] == "hexa8"
+                or Model.modelinfo["shape"] == "tetr4"
             ):
                 force_value_vector, nodelist = (
                     LoadThermal.__solid_body_force_volumetric(
@@ -134,10 +134,10 @@ class LoadThermal(Physics):
                     )
                 )
             elif (
-                Model.modelinfo["type_shape"] == "tria3"
-                or Model.modelinfo["type_shape"] == "tria6"
-                or Model.modelinfo["type_shape"] == "quad4"
-                or Model.modelinfo["type_shape"] == "quad8"
+                Model.modelinfo["shape"] == "tria3"
+                or Model.modelinfo["shape"] == "tria6"
+                or Model.modelinfo["shape"] == "quad4"
+                or Model.modelinfo["shape"] == "quad8"
             ):
                 force_value_vector, nodelist = (
                     LoadThermal.__plane_body_force_volumetric(

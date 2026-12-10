@@ -2,13 +2,19 @@ from numpy import (array, asarray, cross, dot, float64, ix_, less, mean,
                    ones_like, sqrt, uint32, unique, where, zeros)
 from scipy.linalg import block_diag, det
 from scipy.sparse import csc_matrix
+from myfempy.utils.utils import loading_bar
 
 INT32 = uint32
 FLT64 = float64
 
 # ==============================================================================
-#                               MYFEMPY UTTILITIES
+# MYFEMPY SOLVER UTTILITIES
 # ==============================================================================
+
+def printSolverStep(valstep):
+    # print("STEP: {0} \n".format(valstep))
+    loading_bar(valstep*100)
+    
 
 def addMatrix(A, A_add, idx):
     """
