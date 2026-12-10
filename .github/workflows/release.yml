@@ -1,4 +1,4 @@
-name: Changelog e Release
+name: Changelog e Release automáticos
 
 on:
   push:
@@ -18,11 +18,6 @@ jobs:
     if: "${{ !startsWith(github.event.head_commit.message, 'docs: update changelog') }}"
     runs-on: ubuntu-latest
     steps:
-      - name: Testar secret
-        env:
-          TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: |
-          echo "tamanho=${#TOKEN} disparado_por=$GITHUB_ACTOR repo=$GITHUB_REPOSITORY"
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -34,22 +29,29 @@ jobs:
       - name: Instalar git-cliff
         uses: taiki-e/install-action@git-cliff
 
-      - name: Calcular a próxima versão
+      - name: Ler a versão do pyproject.toml
         id: version
         run: |
-          VERSION=$(git-cliff --bumped-version)
-          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+          VERSION=$(python3 -c "import tomllib; d = tomllib.load(open('pyproject.toml', 'rb')); print(d.get('project', {}).get('version') or d['tool']['poetry']['version'])")
+          TAG="v$VERSION"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             echo "new=false" >> "$GITHUB_OUTPUT"
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Gerar notas e changelog
-        if: steps.version.outputs.new == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          NEW: ${{ steps.version.outputs.new }}
         run: |
+          # versão já lançada: os commits novos entram em "Não lançado"
+          if [ "$NEW" != "true" ]; then
+            git-cliff -o CHANGELOG.md
+            exit 0
+          fi
+
           NOTES="$RUNNER_TEMP/release_notes.md"
           git-cliff --tag "$TAG" --unreleased --strip header -o "$NOTES"
 
@@ -64,15 +66,21 @@ jobs:
           git-cliff --tag "$TAG" -o CHANGELOG.md
 
       - name: Commit na main, tag e release
-        if: steps.version.outputs.new == 'true'
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          NEW: ${{ steps.version.outputs.new }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md
           git diff --cached --quiet || git commit -m "docs: update changelog for $TAG"
+
+          if [ "$NEW" != "true" ]; then
+            git push origin HEAD:main
+            exit 0
+          fi
+
           git tag -a "$TAG" -m "$TAG"
           git push --atomic origin HEAD:main "refs/tags/$TAG"
           gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/release_notes.md" --verify-tag
