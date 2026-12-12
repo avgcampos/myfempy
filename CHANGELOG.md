@@ -1,12 +1,6 @@
 # Changelog
 
-## Não lançado
-
-### Outras alterações
-
-- update v0.10.5 --> v0.11.0 (d15ad68)
-
-## v0.11.0 - 2026-12-10
+## v0.11.0 - 2026-12-12
 
 ### Outras alterações
 
@@ -31,6 +25,8 @@
 - Update release.yml (6af3f96)
 - Update release.yml (4a5a5aa)
 - update v0.10.5 --> v0.11.0 (5294edf)
+- update v0.10.5 --> v0.11.0 (d15ad68)
+- update v0.10.5 --> v0.11.0 (e72d6d0)
 
 ## v0.10.5 - 2026-11-18
 
