@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Outras alterações
+
+- update v0.10.5 --> v0.11.0 (d15ad68)
+
 ## v0.11.0 - 2026-12-10
 
 ### Outras alterações
