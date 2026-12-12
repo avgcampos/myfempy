@@ -22,7 +22,7 @@ from .core.solver.dyneigen import DynamicEigenLinear
 from .core.solver.dynharmonicresponse import DynamicHarmonicResponseLinear
 from .core.solver.dynmodesuperposition import DynamicModeSuperposition
 from .core.solver.dyneigenSimpleSys import DynamicEigenLinearSimpleSys
-from .core.solver.homogenplanefullcell import HomogenizationPlane
+# from .core.solver.homogenplanefullcell import HomogenizationPlane
 from .core.solver.homogenplaneinfperiodic import HomogenizationPlaneBCPeriodic
 from .core.solver.phonocrystalinplane import PhononicCrystalPlaneBCPeriodic
 from .core.solver.steadystatelinear import SteadyStateLinear

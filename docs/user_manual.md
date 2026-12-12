@@ -863,9 +863,9 @@ The tutorials below demonstrate complete modeling and simulation workflows acros
 | `DynamicModeSuperposition` | Dynamic Mode Superposition Steady-State Solver | `Model`, `Assembly: [stiffness, mass, loads]`, `ConstrainsDof: [freedof]` | `STEPSET: [start, end, step, modeEnd]`, `DAMP`, `RFSC` |
 | `DynamicTimeIntegrationNewmarkImplicit` | Transient Newmark ($\alpha, \delta$) Implicit Solver | `Model`, `Assembly: [stiffness, mass, loads]`, `ConstrainsDof: [freedof]` | `STEPSET: [start, end, step, modeEnd]`, `DAMP`, `ALPHA`, `DELTA` |
 | `DynamicTimeIntegrationEulerImplicit` | Transient Euler Implicit 1st-Order Solver | `Model`, `Assembly: [stiffness, mass, loads]`, `ConstrainsDof: [freedof]` | `STEPSET: [start, end, step]` |
-| `[adv] StaticLinearCyclicSymmPlane` | Static Linear Cyclic Symmetry Plane Solver | `Model`, `Physic`, `Assembly: [stiffness, loads]`, `ConstrainsDof: [freedof, fixedof]` | `STEPSET: [step]` |
-| `[adv] HomogenizationPlane` | Asymptotic Homogenization Plane Solver | `Model`, `Assembly: [stiffness, loads]`, `ConstrainsDof: [freedof, fixedof(strain)]` | `STEPSET: [step]`, `RHOH` |
-| `[adv] PhononicCrystalInPlane` | Phononic Crystal Band-Structure Solver | `Model`, `Assembly: [stiffness, mass]`, `ConstrainsDof: [freedof, constdof(bloch)]` | `STEPSET: [step]`, `IBZRANGE` |
+| `[adv] StaticLinearCyclicSymm` | Static Linear Cyclic Symmetry Plane Solver | `Model`, `Physic`, `Assembly: [stiffness, loads]`, `ConstrainsDof: [freedof, fixedof]` | `STEPSET: [step]` |
+| `[adv] HomogenizationPlaneBCPeriodic` | Asymptotic Homogenization Plane Solver | `Model`, `Assembly: [stiffness, loads]`, `ConstrainsDof: [freedof, fixedof(strain)]` | `STEPSET: [step]`, `RHOH` |
+| `[adv] PhononicCrystalPlaneBCPeriodic` | Phononic Crystal Band-Structure Solver | `Model`, `Assembly: [stiffness, mass]`, `ConstrainsDof: [freedof, constdof(bloch)]` | `STEPSET: [step]`, `IBZRANGE` |
 
 #### Solver Notes
 

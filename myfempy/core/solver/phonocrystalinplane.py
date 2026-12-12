@@ -9,7 +9,7 @@ from scipy.sparse.linalg import LinearOperator, eigsh, splu, ArpackError
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import setSteps
+from myfempy.core.utilities import printSolverStep
 
 from concurrent.futures import ThreadPoolExecutor
 from os import cpu_count
@@ -208,6 +208,7 @@ class PhononicCrystalPlaneBCPeriodic(Solver):
         freq_waves = zeros((n_mu, modeEnd), dtype=float64)
         with ThreadPoolExecutor(max_workers=n_workers) as pool:
             for kmu, freq in enumerate(pool.map(resolver_ponto, range(n_mu))):
+                printSolverStep((kmu+1)/n_mu)
                 freq_waves[kmu, :] = freq
 
         solution = dict()

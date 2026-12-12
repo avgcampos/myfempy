@@ -10,7 +10,7 @@ from scipy.sparse.linalg import spsolve, splu
 from myfempy.core.solver.assemblerSR import AssemblerSR
 from myfempy.core.solver.assemblerMP import AssemblerMP
 from myfempy.core.solver.solver import Solver
-from myfempy.core.utilities import gauss_points, setSteps
+from myfempy.core.utilities import gauss_points, printSolverStep
 
 __docformat__ = "google"
 
@@ -291,10 +291,7 @@ class HomogenizationPlaneBCPeriodic(Solver):
         # --- SOLUÇÃO: uma fatoração LU, todos os ntensor RHS de uma vez ---
         Kff = KG_SC[freedof_pc][:, freedof_pc].tocsc()
         U0 = zeros((nred, FG_SC.shape[1]), dtype=float64)
-        try:
-            U0[freedof_pc, :] = splu(Kff).solve(ascontiguousarray(FG_SC[freedof_pc, :]))
-        except:
-            raise RuntimeError(f"solver não convergiu no passo")
+        U0[freedof_pc, :] = splu(Kff).solve(ascontiguousarray(FG_SC[freedof_pc, :]))
 
         U_FULL_PC = MAT_R @ U0                        # esparso x denso, sem toarray()
         U = zeros_like_U = zeros(U_FULL_PC.shape, dtype=float64)
@@ -322,7 +319,9 @@ class HomogenizationPlaneBCPeriodic(Solver):
         CH = zeros((ntensor, ntensor))
         rhoH = 0.0
         t = None
-        for elm in range(inci.shape[0]):
+        Nelm = inci.shape[0]
+        for elm in range(Nelm):
+            printSolverStep((elm+1)/Nelm)
             nodelist = getNodeList(inci, elm)
             elementcoord = getNodeCoord(coord, nodelist)
             t = tabgeo[geo_id[elm]]["THICKN"]
