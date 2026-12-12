@@ -12,8 +12,22 @@ FLT64 = float64
 # ==============================================================================
 
 def printSolverStep(valstep):
-    # print("STEP: {0} \n".format(valstep))
     loading_bar(valstep*100)
+
+def getElemVol(Model):
+    vol = zeros((Model.modelinfo["nelem"]))
+    for ee in range(Model.modelinfo["nelem"]):
+        nodelist = Model.shape.getNodeList(Model.inci, ee)
+        elementcoord = Model.shape.getNodeCoord(Model.coord, nodelist)
+        vol[ee] = Model.element.getElementVolume(
+            Model.inci,
+            Model.tabgeo,
+            Model.shape.getVOL,
+            Model.modelinfo["shape"],
+            elementcoord,
+            ee,
+        )
+    return vol
     
 
 def addMatrix(A, A_add, idx):

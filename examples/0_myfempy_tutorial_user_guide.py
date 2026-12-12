@@ -12,6 +12,10 @@ compatibility. See the user guide or _help_ for more information about commands.
 Usage: >>> python 0_myfempy_tutorial_user_guide.py
 """
 
+import sys
+# setting path
+sys.path.append('../myfempy')
+
 # Import the analysis factory function from myfempy.
 from myfempy import newAnalysis
 # Import the steady-state linear analysis class from myfempy.

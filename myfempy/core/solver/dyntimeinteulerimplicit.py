@@ -60,7 +60,7 @@ class DynamicTimeIntegrationEulerImplicit(Solver):
     ):
         matrix = dict()
         if MP:
-            matrix["stiffness"] = AssemblerSR.getGlobalMatrixAssemblerMP(
+            matrix["stiffness"] = AssemblerMP.getGlobalMatrixAssembler(
                 Model,
                 Model.element.getStifLinearMat,
                 Model.shape.getIntNumK,

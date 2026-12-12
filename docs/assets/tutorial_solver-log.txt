@@ -1,0 +1,80 @@
+===============================================================================
+                                 M Y F E M P Y                                 
+version dev
+===============================================================================
+
+GET NELEM 4
+
+GET NNODE 9
+
+LIST OF ELEMENTS
+ELEM   KEY    MAT    GEO    NODES                    
+1      2241   1      1      1 2 5 4                  
+2      2241   1      1      2 3 6 5                  
+3      2241   1      1      4 5 8 7                  
+4      2241   1      1      5 6 9 8                  
+
+LIST OF NODES COORDINATE
+NODE   X         Y         Z         
+1      0.0       0.0       0.0       
+2      1.0       0.0       0.0       
+3      2.0       0.0       0.0       
+4      0.0       1.0       0.0       
+5      1.0       1.0       0.0       
+6      2.0       1.0       0.0       
+7      0.0       2.0       0.0       
+8      1.0       2.0       0.0       
+9      2.0       2.0       0.0       
+
+LIST OF MATERIAL PROPERTY
+------------------------
+MATERIAL    1  
+PROPMAT   VALUE     
+EXX       1000      
+VXY       0.3       
+
+LIST OF GEOMETRY PROPERTY
+------------------------
+GEOMETRY    1  
+PROPGEO   VALUE     
+THICKN    0.1       
+ID        1         
+
+LIST OF BOUNDARY CONDITIONS
+NODE   DOF       VALUE           STEP      
+1      full      0.0             0         
+4      full      0.0             0         
+7      full      0.0             0         
+
+LIST OF LOADS
+NODE   TYPE                VALUE           STEP      
+3      fx                  5.0             1         
+6      fx                  5.0             1         
+6      fx                  5.0             1         
+9      fx                  5.0             1         
+
+LIST OF SOLUTIONS
+DATA: DISPLACEMENT
+------------------------
+STEP   1   
+dof, 'ux', 'uy'
+0, 0.0, 0.0
+1, 0.0991, 0.0308
+2, 0.1966, 0.0316
+3, 0.0, 0.0
+4, 0.0921, 0.0
+5, 0.1954, 0.0
+6, 0.0, 0.0
+7, 0.0991, -0.0308
+8, 0.1966, -0.0316
+
++---------------------------- S O L V E R   L O G ----------------------------+
+ANALYZED ON                    : 11/12/2026 21:52:16
+ASSEMBLY FULL TIME SPEND       : 0.0022542476654052734 SEC
+SOLVE FULL TIME SPEND          : 0.002332925796508789 SEC
+NUMBER OF EQUATION             : 18         DOF
+STIFFNESS SIZE                 : 0.002592   MB
+TYPE ASSEMBLER                 : SERIAL_1_CORE 
+SOLVER CORE                    : 
+Steady State Linear Solver Class <ConcreteClassService>
+ 

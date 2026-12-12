@@ -8,7 +8,6 @@ nav:
     - Gallery: gallery.md
     - FEM Theory [under construction]: theory.md
     - API Documentation: api/index.html
-    - Changelog: changelog.md
 theme:
     # name: readthedocs
     name: material
@@ -79,6 +78,10 @@ markdown_extensions:
               class: mermaid
               format: !!python/name:pymdownx.superfences.fence_code_format
     - pymdownx.snippets:
+        base_path:
+            - .
+            - !relative
+        restrict_base_path: false
     - pymdownx.pathconverter:
         base_path: '' # default: ''
         relative_path: '' # default ''

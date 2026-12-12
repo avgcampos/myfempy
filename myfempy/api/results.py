@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from myfempy.core.utilities import (gauss_points, results_average,
+from myfempy.core.utilities import (gauss_points, getElemVol,
                                     search_nodexyz)
 from myfempy.io.iocsv import write2log, writer2csv
 from myfempy.io.iovtk import convert_to_vtk
@@ -47,6 +47,8 @@ class setPostProcess:
         postprocdata = dict()
         postprocdata["SOLUTION"] = []
         SOLUTION = postprocset["SOLVERDATA"]["solution"]["U"]
+
+        self.elemvol = getElemVol(self.model)
 
         postprocdata["STEPLIST"] = []
         try:
@@ -421,7 +423,7 @@ class setPostProcess:
             )
 
             strain_energy = self.model.material.getStrainEnergyDensity(
-                sigma, epsilon, self.model.elemvol[ee]
+                sigma, epsilon, self.elemvol[ee]
             )
 
             FoS = self.model.material.getFailureCriteria(stress)

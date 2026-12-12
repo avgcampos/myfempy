@@ -13,7 +13,7 @@ import numpy.typing as npt
 from myfempy.api.model import SetModel
 from myfempy.api.physics import SetPhysics
 from myfempy.api.results import setPostProcess
-from myfempy.core.utilities import gauss_points, setSteps
+from myfempy.core.utilities import gauss_points, setSteps, getElemVol
 from myfempy.core.solver.assemblerRM import AssemblerRM
 from myfempy.io.controllers import (setCoupling, setDomain, setElement,
                                     setGeometry, setMaterial, setMesh,
@@ -160,7 +160,7 @@ class newAnalysis:
             self.model.modelinfo["nodedof"] * self.model.modelinfo["nnode"]
         )
 
-        self.model.elemvol = newAnalysis.__setMeshElemVol(self)
+        # self.model.elemvol = newAnalysis.__setMeshElemVol(self)
 
     def Physic(self, physicdata: dict) -> None:
         """Configures loads, coupling fields, and boundary constraints.
@@ -230,6 +230,7 @@ class newAnalysis:
             self.physic.constrains = []
             logging.warning(f"TRY SET PHYSICS.CONSTRAINS -- FAULT: {e}")
 
+    @staticmethod
     def __setAssembly(
         self, Model: object, NCPU: int = None
     ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
@@ -513,7 +514,7 @@ class newAnalysis:
         Example:
             >>> volumes = FEA.getElementVolume(FEA.model.inci, FEA.model.coord, FEA.model.tabgeo)
         """
-        return self.model.elemvol
+        return newAnalysis.__setMeshElemVol(self)
 
     def getElasticConstitutiveMat(self, tabmat, inci, element_number):
         """Computes the elastic constitutive matrix of the material
@@ -752,7 +753,7 @@ class newAnalysis:
         Example:
             >>> active_loads = FEA.getLoadApply()
         """
-        return self.physic.forces
+        return self.physic.getLoadApply(self.physic.physicdata)
 
     def getBCApply(self) -> npt.NDArray[np.float64]:
         """Compiles boundary constraint rules into mathematical matrix profiles.
@@ -763,7 +764,7 @@ class newAnalysis:
         Example:
             >>> active_constraints = FEA.getBCApply()
         """
-        return self.physic.constrains
+        return self.physic.getBoundCondApply(self.physic.physicdata)
 
     def getCouplingInterface(self) -> list:
         """Retrieves interaction forces corresponding to physical domain couplings.
@@ -869,18 +870,7 @@ class newAnalysis:
         else:
             intgauss = setPoints2NumericalIntegration(modeldata["ELEMENT"]["SHAPE"])
         return intgauss
-
+    
+    @staticmethod
     def __setMeshElemVol(self):
-        vol = np.zeros((self.model.modelinfo["nelem"]))
-        for ee in range(self.model.modelinfo["nelem"]):
-            nodelist = self.model.shape.getNodeList(self.model.inci, ee)
-            elementcoord = self.model.shape.getNodeCoord(self.model.coord, nodelist)
-            vol[ee] = self.model.element.getElementVolume(
-                self.model.inci,
-                self.model.tabgeo,
-                self.model.shape.getVOL,
-                self.model.modelinfo["shape"],
-                elementcoord,
-                ee,
-            )
-        return vol
+        return getElemVol(self.model)
