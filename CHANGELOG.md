@@ -1,5 +1,11 @@
 # Changelog
 
+## Não lançado
+
+### Outras alterações
+
+- Delete release_notes.md (0f7a8da)
+
 ## v0.11.0 - 2026-12-12
 
 ### Outras alterações
